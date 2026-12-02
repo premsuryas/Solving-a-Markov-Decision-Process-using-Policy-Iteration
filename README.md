@@ -234,9 +234,9 @@ env.close()
 ```
 
 ## Output:
-```
-<img width="1075" height="267" alt="image" src="https://github.com/user-attachments/assets/a0eb1238-9dbf-4546-9508-bec9ab297991" />
----
+<img width="1075" height="267" alt="image" src="https://github.com/user-attachments/assets/339f0a9b-6f0a-42c0-bc84-74c22140a88c" />
+
+
 
 ## Result:
 To implement the Policy Iteration algorithm for solving a finite Markov Decision Process using the Gymnasium FrozenLake-v1 environment, by repeatedly performing policy evaluation and policy improvement to obtain the optimal value function and optimal policy.

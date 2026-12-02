@@ -124,57 +124,124 @@ If the improved policy is the same as the old policy, the policy is considered s
 
 ## Python Program
 
-```python
+```
+import gymnasium as gym
+import numpy as np
 
-# -------------------------------------------------
-# Policy Evaluation
-# -------------------------------------------------
+env = gym.make("FrozenLake-v1", map_name="4x4", is_slippery=True)
+env = env.unwrapped
 
+n_states = env.observation_space.n
+n_actions = env.action_space.n
 
+gamma = 0.99
+theta = 1e-8
 
-# -------------------------------------------------
-# Policy Improvement
-# -------------------------------------------------
+def policy_evaluation(env, policy, gamma=0.99, theta=1e-8):
+    V = np.zeros(env.observation_space.n)
+    iterations = 0
 
-#-------------------------------------------------
-# Policy Iteration
-# -------------------------------------------------
+    while True:
+        delta = 0
+        iterations += 1
+        V_new = np.zeros(env.observation_space.n)
 
+        for state in range(env.observation_space.n):
+            v = V[state]
+            # Calculate expectation over action probabilities
+            expected_value = 0
+            for action, action_prob in enumerate(policy[state]):
+                for prob, next_state, reward, terminated in env.P[state][action]:
+                    expected_value += action_prob * prob * (
+                        reward + gamma * V[next_state] * (not terminated)
+                    )
+            V_new[state] = expected_value
+            delta = max(delta, np.abs(v - V_new[state]))
 
+        V = V_new
+        if delta < theta:
+            break
 
+    return V, iterations
 
+def policy_improvement(env, V, gamma=0.99):
+    n_states = env.observation_space.n
+    n_actions = env.action_space.n
+    policy = np.zeros((n_states, n_actions))
+
+    for state in range(n_states):
+        action_values = np.zeros(n_actions)
+
+        for action in range(n_actions):
+            for prob, next_state, reward, terminated in env.P[state][action]:
+                action_values[action] += prob * (
+                    reward + gamma * V[next_state] * (not terminated)
+                )
+
+        best_action = np.argmax(action_values)
+        policy[state, best_action] = 1.0
+
+    return policy
+
+def policy_iteration_fixed(env, gamma=0.99, theta=1e-8):
+    n_states = env.observation_space.n
+    n_actions = env.action_space.n
+    policy = np.ones((n_states, n_actions)) / n_actions
+
+    while True:
+        # Unpack the returned tuple (V, iterations) correctly
+        V, _ = policy_evaluation(env, policy, gamma, theta)
+        new_policy = policy_improvement(env, V, gamma)
+
+        if np.array_equal(policy, new_policy):
+            break
+
+        policy = new_policy
+
+    return policy, V
+
+def print_value_function(V):
+    print("\nOptimal State-Value Function:")
+    print(np.round(V.reshape(4, 4), 4))
+
+def print_policy(policy):
+    action_symbols = {
+        0: "←",
+        1: "↓",
+        2: "→",
+        3: "↑"
+    }
+
+    best_actions = np.argmax(policy, axis=1)
+    policy_grid = np.array([
+        action_symbols[action] for action in best_actions
+    ]).reshape(4, 4)
+
+    print("\nOptimal Policy:")
+    print(policy_grid)
+
+# Run Policy Iteration
+optimal_policy, optimal_value_function = policy_iteration_fixed(
+    env, gamma=gamma, theta=theta
+)
+
+print("Name:PREM KUMAR S")
+print("Register Number: 212223240125")
+print_value_function(optimal_value_function)
+print_policy(optimal_policy)
+
+env.close()
 ```
 
-## Output
-
-```text
-
-Total policy iterations: 
-
-Optimal State-Value Function:
-
-
-Optimal Policy:
-
+## Output:
 ```
-
-
-
+<img width="1075" height="267" alt="image" src="https://github.com/user-attachments/assets/a0eb1238-9dbf-4546-9508-bec9ab297991" />
 ---
 
-## Result
-
-```text
-
+## Result:
+To implement the Policy Iteration algorithm for solving a finite Markov Decision Process using the Gymnasium FrozenLake-v1 environment, by repeatedly performing policy evaluation and policy improvement to obtain the optimal value function and optimal policy.
 
 
-```
----
-
-## Inference
-```text
 
 
-```
----
 
